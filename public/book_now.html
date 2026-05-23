@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey Details - Travelix</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8d4fff;
+            --accent: #fa9e1b;
+            --danger: #ff4757;
+        }
+        
+        body { 
+            background: linear-gradient(135deg, rgba(250, 158, 27, 0.8) 0%, rgba(141, 79, 255, 0.9) 100%), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;
+            background-attachment: fixed;
+            font-family: 'Poppins', sans-serif; 
+            min-height: 100vh; 
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            padding-top: 80px; 
+        }
+
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+        }
+
+        .custom-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 12px 0;
+        }
+        .custom-navbar .navbar-brand { color: var(--primary) !important; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .custom-navbar .nav-link { font-weight: 500; color: #555; padding: 8px 15px; border-radius: 8px; transition: 0.3s; margin: 0 2px;}
+        .custom-navbar .nav-link:hover, .custom-navbar .nav-link.active { color: var(--primary); background: rgba(141, 79, 255, 0.08); }
+        .custom-navbar .nav-link.text-danger.active { color: white !important; background: #ff4757; }
+        .custom-navbar .nav-link.text-danger:hover { color: white !important; background: #ff4757; }
+        
+        .booking-card { 
+            background: rgba(255, 255, 255, 0.98); 
+            border-radius: 20px; 
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3); 
+            width: 100%; 
+            max-width: 900px; /* Thoda wide kiya taaki 4 options fit aayein */
+            padding: 35px 40px; 
+        }
+
+        .section-title { font-weight: 700; color: #2d1045; font-size: 1.15rem; margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+        .form-label { font-weight: 600; color: #555; font-size: 0.75rem; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .form-control, .form-select {
+            border-radius: 8px; border: 1px solid #dee2e6; padding: 10px 15px; font-size: 0.9rem; background: #fdfdfd; transition: all 0.3s;
+        }
+        .form-control:focus, .form-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(141, 79, 255, 0.15); background: #fff; }
+        .input-group-text { background: #fdfdfd; border-radius: 8px 0 0 8px; border-right: none; }
+        .form-control { border-left: none; }
+
+        .btn-submit { 
+            background: linear-gradient(135deg, #fa9e1b 0%, #8d4fff 100%); color: white; border: none; padding: 14px; border-radius: 10px; 
+            font-weight: 700; width: 100%; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; margin-top: 15px; box-shadow: 0 8px 15px rgba(141, 79, 255, 0.3);
+        }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-2px); color: white; box-shadow: 0 12px 20px rgba(141, 79, 255, 0.4); }
+
+        optgroup { font-weight: bold; color: var(--primary); }
+        option { font-weight: normal; color: #333; }
+
+        .duration-badge { background: rgba(141, 79, 255, 0.1); color: var(--primary); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; display: inline-block; margin-top: 5px; border: 1px solid rgba(141, 79, 255, 0.2); }
+
+        .custom-footer {
+            background-color: #1a0b2e; 
+            color: #d1d1d1;
+            padding: 50px 0 20px;
+            border-top: 4px solid var(--accent);
+            width: 100%;
+        }
+        .custom-footer h5, .custom-footer h6 { color: white; font-weight: 700; margin-bottom: 15px; }
+        .custom-footer .social-icons a {
+            display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px;
+            background: rgba(255,255,255,0.1); color: white; border-radius: 50%; text-decoration: none; transition: 0.3s;
+        }
+        .custom-footer .social-icons a:hover { background: var(--primary); transform: translateY(-3px); }
+        .footer-links a { color: #d1d1d1; text-decoration: none; transition: 0.3s; display: block; margin-bottom: 8px; }
+        .footer-links a:hover { color: var(--accent); padding-left: 5px; }
+        .footer-contact li { margin-bottom: 10px; font-size: 0.9rem; }
+        .footer-contact i { color: var(--accent); width: 20px; }
+
+        .helpline-form .form-control { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+        .helpline-form .form-control::placeholder { color: rgba(255,255,255,0.6); }
+        .helpline-form .form-control:focus { background: rgba(255,255,255,0.2); color: white; border-color: var(--accent); box-shadow: none; }
+        .helpline-form .input-group-text { background: rgba(255,255,255,0.15); color: var(--accent); border: 1px solid rgba(255,255,255,0.2); border-right: none;}
+
+        @media (max-width: 768px) {
+            .content-wrapper { padding: 20px 10px; }
+            .booking-card { padding: 25px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="index.html">
+            <i class="fa-solid fa-bus-simple me-1"></i> Travelix
+        </a>
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav align-items-center">
+                <li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-house text-muted me-1"></i> Home</a></li>
+                <li class="nav-item"><a class="nav-link active" href="book_now.html"><i class="fa-solid fa-file-pen text-muted me-1"></i> Book Journey</a></li>
+                <li class="nav-item"><a class="nav-link" href="seat_selection.html"><i class="fa-solid fa-chair text-muted me-1"></i> Seat Booking</a></li>
+                <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="nav-link text-danger fw-bold px-3" href="refund.html"><i class="fa-solid fa-ban me-1"></i> Cancel Booking</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="content-wrapper">
+    <form id="detailsForm" class="booking-card">
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color: var(--primary); font-size: 1.8rem; margin-bottom: 0px;">Journey Details</h2>
+            <p class="text-muted small mb-1">Fill your information before selecting seats</p>
+        </div>
+
+        <h2 class="section-title border-bottom pb-2"><i class="fa-solid fa-address-card text-warning"></i> Passenger Details</h2>
+        
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-regular fa-user text-muted"></i></span>
+                    <input type="text" class="form-control" id="userName" placeholder="John Doe" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Phone Number</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-solid fa-phone text-muted"></i></span>
+                    <input type="tel" class="form-control" id="userPhone" pattern="\d{10}" placeholder="10-digit number" required maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Email Address</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-regular fa-envelope text-muted"></i></span>
+                    <input type="email" class="form-control" id="userEmail" placeholder="mail@example.com" required>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Aadhar (Last 4)</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fa-regular fa-id-card text-muted"></i></span>
+                    <input type="text" class="form-control" id="userAadhar" placeholder="####" maxlength="4" pattern="\d{4}" required oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title border-bottom pb-2"><i class="fa-solid fa-route text-warning"></i> Trip Info</h2>
+        
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label text-danger">Boarding Point (From)</label>
+                <select class="form-select" id="fromLocation" required onchange="updateDynamicFares()">
+                    <option value="" disabled selected>Select Origin Area</option>
+                    <optgroup label="Mumbai">
+                        <option value="Mumbai - Andheri">Andheri</option>
+                        <option value="Mumbai - Borivali">Borivali</option>
+                        <option value="Mumbai - Dadar">Dadar</option>
+                        <option value="Mumbai - Sion">Sion</option>
+                        <option value="Mumbai - Thane">Thane</option>
+                    </optgroup>
+                    <optgroup label="Pune">
+                        <option value="Pune - Shivaji Nagar">Shivaji Nagar</option>
+                        <option value="Pune - Viman Nagar">Viman Nagar</option>
+                        <option value="Pune - Hinjewadi">Hinjewadi</option>
+                        <option value="Pune - Wakad">Wakad</option>
+                        <option value="Pune - Swargate">Swargate</option>
+                    </optgroup>
+                    <optgroup label="Ahmedabad">
+                        <option value="Ahmedabad - Iscon Cross Road">Iscon Cross Road</option>
+                        <option value="Ahmedabad - Paldi">Paldi</option>
+                        <option value="Ahmedabad - Geeta Mandir">Geeta Mandir</option>
+                        <option value="Ahmedabad - SG Highway">SG Highway</option>
+                        <option value="Ahmedabad - Bapunagar">Bapunagar</option>
+                    </optgroup>
+                    <optgroup label="Delhi">
+                        <option value="Delhi - ISBT Kashmiri Gate">ISBT Kashmiri Gate</option>
+                        <option value="Delhi - Anand Vihar">Anand Vihar</option>
+                        <option value="Delhi - Majnu Ka Tila">Majnu Ka Tila</option>
+                        <option value="Delhi - Dhaula Kuan">Dhaula Kuan</option>
+                        <option value="Delhi - RK Ashram">RK Ashram</option>
+                    </optgroup>
+                    <optgroup label="Goa">
+                        <option value="Goa - Panjim">Panjim</option>
+                        <option value="Goa - Mapusa">Mapusa</option>
+                        <option value="Goa - Margao">Margao</option>
+                        <option value="Goa - Vasco">Vasco</option>
+                        <option value="Goa - Calangute">Calangute</option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label text-success">Dropping Point (To)</label>
+                <select class="form-select" id="toLocation" required onchange="updateDynamicFares()">
+                    <option value="" disabled selected>Select Destination Area</option>
+                    <optgroup label="Mumbai">
+                        <option value="Mumbai - Andheri">Andheri</option>
+                        <option value="Mumbai - Borivali">Borivali</option>
+                        <option value="Mumbai - Dadar">Dadar</option>
+                        <option value="Mumbai - Sion">Sion</option>
+                        <option value="Mumbai - Thane">Thane</option>
+                    </optgroup>
+                    <optgroup label="Pune">
+                        <option value="Pune - Shivaji Nagar">Shivaji Nagar</option>
+                        <option value="Pune - Viman Nagar">Viman Nagar</option>
+                        <option value="Pune - Hinjewadi">Hinjewadi</option>
+                        <option value="Pune - Wakad">Wakad</option>
+                        <option value="Pune - Swargate">Swargate</option>
+                    </optgroup>
+                    <optgroup label="Ahmedabad">
+                        <option value="Ahmedabad - Iscon Cross Road">Iscon Cross Road</option>
+                        <option value="Ahmedabad - Paldi">Paldi</option>
+                        <option value="Ahmedabad - Geeta Mandir">Geeta Mandir</option>
+                        <option value="Ahmedabad - SG Highway">SG Highway</option>
+                        <option value="Ahmedabad - Bapunagar">Bapunagar</option>
+                    </optgroup>
+                    <optgroup label="Delhi">
+                        <option value="Delhi - ISBT Kashmiri Gate">ISBT Kashmiri Gate</option>
+                        <option value="Delhi - Anand Vihar">Anand Vihar</option>
+                        <option value="Delhi - Majnu Ka Tila">Majnu Ka Tila</option>
+                        <option value="Delhi - Dhaula Kuan">Dhaula Kuan</option>
+                        <option value="Delhi - RK Ashram">RK Ashram</option>
+                    </optgroup>
+                    <optgroup label="Goa">
+                        <option value="Goa - Panjim">Panjim</option>
+                        <option value="Goa - Mapusa">Mapusa</option>
+                        <option value="Goa - Margao">Margao</option>
+                        <option value="Goa - Vasco">Vasco</option>
+                        <option value="Goa - Calangute">Calangute</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">Check-in Date</label>
+                <input type="date" class="form-control" id="checkinDate" required onchange="validateDates(); updateDynamicFares();">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Check-out Date</label>
+                <input type="date" class="form-control" id="checkoutDate" required onchange="validateDates(); updateDynamicFares();">
+                <div id="dayCounter" class="duration-badge d-none"><i class="fa-regular fa-clock me-1"></i> Trip Duration: 1 Days</div>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label">Bus Type</label>
+                <select class="form-select" id="busType" required onchange="updateDynamicFares()">
+                    <option value="" disabled selected>Select Route First</option>
+                    <option value="1">Non-AC Seater</option>
+                    <option value="1.3">Non-AC Sleeper</option>
+                    <option value="1.5">AC Seater</option>
+                    <option value="2.0">AC Sleeper</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label text-primary">Departure Time</label>
+                <select class="form-select" id="busTime" required>
+                    <option value="" disabled selected>Select Time</option>
+                    <option value="08:00 AM">08:00 AM (Morning)</option>
+                    <option value="02:00 PM">02:00 PM (Afternoon)</option>
+                    <option value="08:00 PM">08:00 PM (Night)</option>
+                    <option value="11:30 PM">11:30 PM (Late Night)</option>
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="btn-submit mt-4">Proceed to Seat Selection <i class="fa-solid fa-arrow-right ms-2"></i></button>
+    </form>
+</div>
+
+<footer class="custom-footer mt-auto">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h5 class="fs-4"><i class="fa-solid fa-bus-simple text-warning me-2"></i>Travelix</h5>
+                <p class="small text-muted mb-3 pe-lg-2">Your premium bus booking partner. We provide seamless, comfortable, and affordable journeys. Ride with safety.</p>
+                <div class="social-icons gap-2 d-flex">
+                    <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                    <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                    <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h6>Quick Links</h6>
+                <div class="footer-links small">
+                    <a href="index.html"><i class="fa-solid fa-angle-right me-2"></i>Home Page</a>
+                    <a href="book_now.html"><i class="fa-solid fa-angle-right me-2"></i>Book a Journey</a>
+                    <a href="seat_selection.html"><i class="fa-solid fa-angle-right me-2"></i>Select Seats</a>
+                    <a href="refund.html" class="text-danger"><i class="fa-solid fa-angle-right me-2"></i>Cancel Ticket & Refund</a>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h6>Contact Us</h6>
+                <ul class="list-unstyled footer-contact">
+                    <li><i class="fa-solid fa-location-dot"></i> Travelix Head Office, Andheri East, Mumbai</li>
+                    <li><i class="fa-solid fa-phone"></i> +91 98765 43210</li>
+                    <li><i class="fa-solid fa-envelope"></i> support@travelix.com</li>
+                </ul>
+            </div>
+
+            <div class="col-lg-3 col-md-6 mb-4">
+                <h6><i class="fa-solid fa-headset text-warning me-2"></i>24/7 Helpline</h6>
+                <p class="small text-muted mb-2">Facing issues? Request a callback.</p>
+                <form id="helplineForm" class="helpline-form" onsubmit="submitHelpline(event)">
+                    <div class="input-group input-group-sm mb-2">
+                        <span class="input-group-text fw-bold">+91</span>
+                        <input type="tel" class="form-control" id="helplinePhone" placeholder="Mobile No." required maxlength="10" pattern="\d{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                    </div>
+                    <button class="btn btn-warning btn-sm w-100 fw-bold shadow-sm" type="submit" id="helplineBtn"><i class="fa-solid fa-phone-volume me-1"></i> Request Callback</button>
+                    <small id="helplineMsg" class="d-none text-success mt-2 d-block fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Request sent! We'll call shortly.</small>
+                </form>
+            </div>
+        </div>
+        
+        <hr style="border-color: rgba(255,255,255,0.1);">
+        
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start small text-muted mb-2 mb-md-0">
+                &copy; 2026 Travelix Bus Booking System. All Rights Reserved.
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/UPI-Logo.png" alt="UPI" height="20" class="me-2" style="opacity: 0.8;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" height="15" class="me-2" style="opacity: 0.8;">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" height="20" style="opacity: 0.8;">
+            </div>
+        </div>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    if(localStorage.getItem('userName')) {
+        document.getElementById('userName').value = localStorage.getItem('userName');
+        document.getElementById('userEmail').value = localStorage.getItem('userEmail');
+    }
+
+    function submitHelpline(e) {
+        e.preventDefault();
+        const phone = document.getElementById('helplinePhone').value;
+        const btn = document.getElementById('helplineBtn');
+        const msg = document.getElementById('helplineMsg');
+
+        if(phone.length === 10) {
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fa-solid fa-phone-volume me-1"></i> Request Callback';
+                btn.disabled = false;
+                document.getElementById('helplinePhone').value = '';
+                msg.classList.remove('d-none');
+                
+                setTimeout(() => msg.classList.add('d-none'), 4000);
+            }, 1500);
+        } else {
+            alert("Please enter a valid 10-digit mobile number.");
+        }
+    }
+
+    const today = new Date().toISOString().split('T')[0];
+    const checkinInput = document.getElementById('checkinDate');
+    const checkoutInput = document.getElementById('checkoutDate');
+
+    checkinInput.setAttribute('min', today);
+    checkoutInput.setAttribute('min', today);
+
+    function validateDates() {
+        if (checkinInput.value) {
+            checkoutInput.setAttribute('min', checkinInput.value);
+            if (checkoutInput.value && checkoutInput.value < checkinInput.value) {
+                checkoutInput.value = checkinInput.value;
+            }
+        }
+    }
+
+    function calculateDays() {
+        if (checkinInput.value && checkoutInput.value) {
+            const start = new Date(checkinInput.value);
+            const end = new Date(checkoutInput.value);
+            const diffTime = end - start;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            let totalDays = diffDays >= 0 ? diffDays + 1 : 1; 
+            
+            const dayCounter = document.getElementById('dayCounter');
+            dayCounter.innerHTML = `<i class="fa-regular fa-clock me-1"></i> Trip Duration: ${totalDays} Day(s)`;
+            dayCounter.classList.remove('d-none');
+            
+            return totalDays;
+        }
+        return 1; 
+    }
+
+    const baseFares = {
+        "Mumbai-Pune": 150, "Pune-Mumbai": 150,
+        "Mumbai-Ahmedabad": 450, "Ahmedabad-Mumbai": 450,
+        "Mumbai-Delhi": 850, "Delhi-Mumbai": 850,
+        "Mumbai-Goa": 550, "Goa-Mumbai": 550,
+        "Pune-Ahmedabad": 500, "Ahmedabad-Pune": 500,
+        "Pune-Delhi": 900, "Delhi-Pune": 900,
+        "Pune-Goa": 400, "Goa-Pune": 400,
+        "Ahmedabad-Delhi": 700, "Delhi-Ahmedabad": 700,
+        "Ahmedabad-Goa": 900, "Goa-Ahmedabad": 900,
+        "Delhi-Goa": 1300, "Goa-Delhi": 1300,
+        "Mumbai-Mumbai": 50, "Pune-Pune": 40,
+        "Ahmedabad-Ahmedabad": 40, "Delhi-Delhi": 80, "Goa-Goa": 60
+    };
+
+    function updateDynamicFares() {
+        const fromVal = document.getElementById('fromLocation').value;
+        const toVal = document.getElementById('toLocation').value;
+        const toOptions = document.getElementById('toLocation').options;
+
+        let fromCity = fromVal ? fromVal.split(' - ')[0] : "";
+        let toCity = toVal ? toVal.split(' - ')[0] : "";
+
+        for(let i=0; i<toOptions.length; i++) {
+            if(toOptions[i].value !== "") {
+                toOptions[i].disabled = (toOptions[i].value === fromVal);
+            }
+        }
+
+        if(fromCity && toCity && fromVal !== toVal) {
+            let routeKey = `${fromCity}-${toCity}`;
+            let dailyBaseFare = baseFares[routeKey] || 100; 
+            let totalDays = calculateDays();
+            
+            let totalBaseFare = dailyBaseFare * totalDays;
+
+            const busSelect = document.getElementById('busType');
+            busSelect.options[1].text = `Non-AC Seater (₹${Math.round(totalBaseFare * 1)} total)`;
+            busSelect.options[2].text = `Non-AC Sleeper (₹${Math.round(totalBaseFare * 1.3)} total)`;
+            busSelect.options[3].text = `AC Seater (₹${Math.round(totalBaseFare * 1.5)} total)`;
+            busSelect.options[4].text = `AC Sleeper (₹${Math.round(totalBaseFare * 2.0)} total)`;
+        }
+    }
+
+    document.getElementById('detailsForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const from = document.getElementById('fromLocation').value;
+        const to = document.getElementById('toLocation').value;
+
+        if(from === to) {
+            alert("Error: Boarding and Dropping points cannot be the exactly same!");
+            return;
+        }
+
+        const btn = document.getElementById('submitBtn');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Loading Layout...';
+        btn.disabled = true;
+
+        let fromCity = from.split(' - ')[0];
+        let toCity = to.split(' - ')[0];
+
+        const busSelect = document.getElementById('busType');
+        const multiplier = parseFloat(busSelect.value); 
+        let routeKey = `${fromCity}-${toCity}`;
+        let dailyBaseFare = baseFares[routeKey] || 100; 
+        
+        let totalDays = calculateDays();
+        let dailyFarePerSeat = Math.round(dailyBaseFare * multiplier);
+        const finalFareForOneSeat = dailyFarePerSeat * totalDays;
+
+        const busTypeText = busSelect.options[busSelect.selectedIndex].text.split(' (')[0];
+        const selectedBusTime = document.getElementById('busTime').value; // Get the selected Time
+
+        const pendingBooking = {
+            passengerName: document.getElementById('userName').value,
+            email: document.getElementById('userEmail').value,
+            phone: document.getElementById('userPhone').value,
+            from_location: from, 
+            to_location: to,
+            route: `${from} to ${to}`, 
+            travelDate: document.getElementById('checkinDate').value, 
+            checkoutDate: document.getElementById('checkoutDate').value,
+            totalDays: totalDays,
+            dailyFarePerSeat: dailyFarePerSeat,
+            busType: busTypeText,
+            busTime: selectedBusTime, // Pass timing to next page
+            farePerSeat: finalFareForOneSeat 
+        };
+
+        localStorage.setItem('pendingBooking', JSON.stringify(pendingBooking));
+        window.location.href = "seat_selection.html";
+    });
+</script>
+
+</body>
+</html>

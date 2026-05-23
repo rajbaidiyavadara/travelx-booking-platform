@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seat Selection & Payment - Travelix</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #8d4fff;
+            --accent: #fa9e1b;
+            --danger: #ff4757;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: linear-gradient(135deg, #f0f2f5 0%, #e0e5ec 100%);
+            background-attachment: fixed;
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column;
+            margin: 0;
+            padding-top: 80px; 
+        }
+
+        .content-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 20px;
+            width: 100%;
+        }
+
+        .custom-navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 12px 0;
+        }
+        .custom-navbar .navbar-brand { color: var(--primary) !important; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .custom-navbar .nav-link { font-weight: 500; color: #555; padding: 8px 15px; border-radius: 8px; transition: 0.3s; margin: 0 2px;}
+        .custom-navbar .nav-link:hover, .custom-navbar .nav-link.active { color: var(--primary); background: rgba(141, 79, 255, 0.08); }
+        .custom-navbar .nav-link.text-danger.active { color: white !important; background: #ff4757; }
+        .custom-navbar .nav-link.text-danger:hover { color: white !important; background: #ff4757; }
+        
+        .main-card { 
+            background: white; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1); 
+            width: 100%; 
+            max-width: 1050px; 
+            height: calc(100vh - 150px); 
+            min-height: 650px;
+            max-height: 780px;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+        }
+
+        .seat-panel { flex: 1; padding: 20px 30px; background: #fafafa; border-right: 1px solid #eee; display: flex; flex-direction: column; align-items: center; overflow-y: auto; }
+        .seat-panel::-webkit-scrollbar { width: 5px; }
+        .seat-panel::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+
+        .legend { display: flex; gap: 12px; margin-bottom: 12px; font-weight: 600; font-size: 11px; background: white; padding: 8px 15px; border-radius: 50px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .seat-legend-icon { width: 14px; height: 14px; border-radius: 4px; }
+        
+        .bus-container { border: 3px solid #ccc; border-radius: 20px 20px 8px 8px; padding: 15px 30px; position: relative; background: #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.05); width: fit-content; }
+        .steering-wheel { position: absolute; top: 10px; right: 20px; font-size: 18px; color: #444; }
+        .seat-row { display: flex; justify-content: space-between; margin-bottom: 8px; gap: 30px; }
+        .seat-pair { display: flex; gap: 8px; }
+        
+        .seat { width: 30px; height: 30px; background-color: #e0e0e0; border: 2px solid #aaa; border-radius: 6px 6px 4px 4px; position: relative; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: bold; color: transparent; }
+        .seat::before, .seat::after { content: ''; position: absolute; bottom: 3px; width: 4px; height: 14px; background: rgba(0,0,0,0.1); border-radius: 2px; }
+        .seat::before { left: 3px; } .seat::after { right: 3px; }
+        
+        .bg-available { background-color: #e0e0e0; border: 2px solid #aaa; } 
+        .seat.available:hover { transform: scale(1.1); border-color: #888; color: #555; }
+        .seat.selected { background-color: #00d26a; border-color: #00b058; color: white; box-shadow: 0 0 10px rgba(0, 210, 106, 0.4); }
+        .seat.occupied { background-color: #ff3b3b; border-color: #d32f2f; cursor: not-allowed; opacity: 0.8; color: white;}
+
+        .payment-panel { flex: 1.1; padding: 20px 30px; background: white; display: flex; flex-direction: column; overflow-y: auto; }
+        .payment-panel::-webkit-scrollbar { width: 5px; }
+        .payment-panel::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+
+        .trip-info { background: #f8f9fa; padding: 10px; border-radius: 8px; text-align: center; border: 1px dashed #ced4da; margin-bottom: 12px; }
+        .trip-info h6 { font-size: 0.9rem; margin-bottom: 4px;}
+        
+        .price-box { background: linear-gradient(135deg, rgba(141,79,255,0.05), rgba(250,158,27,0.05)); border: 2px dashed var(--primary); border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 12px; }
+        .price-box h2 { color: var(--primary); font-weight: 800; font-size: 1.8rem; margin: 2px 0; }
+
+        .form-select, .form-control { border-radius: 6px; padding: 6px 10px; font-size: 0.85rem; }
+        .form-label { font-size: 0.75rem; margin-bottom: 3px; }
+
+        .payment-box { background: #fdfdfd; border-radius: 10px; padding: 12px; margin-top: 10px; border: 1px solid #eaeaea; display: none; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from {opacity: 0; transform: translateY(-5px);} to {opacity: 1; transform: translateY(0);} }
+
+        .upi-option { cursor: pointer; border: 2px solid #eee; border-radius: 8px; padding: 5px; text-align: center; background: #fff; font-size: 0.8rem; font-weight: 600; transition: 0.2s; }
+        .upi-option input[type="radio"] { display: none; }
+        .upi-option.active { border-color: var(--primary); background: rgba(141,79,255,0.05); color: var(--primary); }
+
+        .qr-display { display: none; text-align: center; margin: 10px 0; padding: 12px; background: white; border-radius: 8px; border: 1px dashed #ccc; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .qr-display img { width: 130px; height: 130px; object-fit: contain; border-radius: 8px; }
+
+        .btn-submit { background: linear-gradient(135deg, #fa9e1b 0%, #8d4fff 100%); color: white; border: none; padding: 12px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; width: 100%; text-transform: uppercase; letter-spacing: 1px; transition: 0.3s; margin-top: auto; box-shadow: 0 8px 15px rgba(141, 79, 255, 0.3);}
+        .btn-submit:hover:not(:disabled) { opacity: 0.9; transform: translateY(-2px); }
+
+        .request-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 255, 255, 0.98); display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 100; border-radius: 12px; text-align: center; }
+        .pulse-icon { font-size: 3.5rem; color: var(--primary); animation: pulse 1.5s infinite; margin-bottom: 15px; }
+        @keyframes pulse { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.2); opacity: 0.7; } 100% { transform: scale(1); opacity: 1; } }
+
+        .custom-footer { background-color: #1a0b2e; color: #d1d1d1; padding: 50px 0 20px; border-top: 4px solid var(--accent); width: 100%; }
+        .custom-footer h5, .custom-footer h6 { color: white; font-weight: 700; margin-bottom: 15px; }
+        .custom-footer .social-icons a { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; background: rgba(255,255,255,0.1); color: white; border-radius: 50%; text-decoration: none; transition: 0.3s; }
+        .custom-footer .social-icons a:hover { background: var(--primary); transform: translateY(-3px); }
+        .footer-links a { color: #d1d1d1; text-decoration: none; transition: 0.3s; display: block; margin-bottom: 8px; }
+        .footer-links a:hover { color: var(--accent); padding-left: 5px; }
+        .footer-contact li { margin-bottom: 10px; font-size: 0.9rem; }
+        .footer-contact i { color: var(--accent); width: 20px; }
+
+        .helpline-form .form-control { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+        .helpline-form .form-control::placeholder { color: rgba(255,255,255,0.6); }
+        .helpline-form .form-control:focus { background: rgba(255,255,255,0.2); color: white; border-color: var(--accent); box-shadow: none; }
+        .helpline-form .input-group-text { background: rgba(255,255,255,0.15); color: var(--accent); border: 1px solid rgba(255,255,255,0.2); border-right: none;}
+
+        @media (max-width: 991px) {
+            .content-wrapper { padding: 20px 10px; }
+            .main-card { flex-direction: column; height: auto; max-height: none; margin: 0; }
+            .seat-panel, .payment-panel { padding: 20px; border-right: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg fixed-top custom-navbar">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="fa-solid fa-bus-simple me-1"></i> Travelix
+            </a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html"><i class="fa-solid fa-house text-muted me-1"></i> Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="book_now.html"><i class="fa-solid fa-file-pen text-muted me-1"></i> Book Journey</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="seat_selection.html"><i class="fa-solid fa-chair text-muted me-1"></i> Seat Booking</a></li>
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0"><a class="nav-link text-danger fw-bold px-3" href="refund.html"><i class="fa-solid fa-ban me-1"></i> Cancel Booking</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="main-card">
+            
+            <div class="seat-panel">
+                <h6 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-chair text-primary me-2"></i>Select Your Seats</h6>
+                
+                <div class="legend">
+                    <div class="legend-item"><div class="seat-legend-icon bg-available"></div> Available</div>
+                    <div class="legend-item"><div class="seat-legend-icon bg-selected"></div> Selected</div>
+                    <div class="legend-item"><div class="seat-legend-icon bg-occupied"></div> Occupied</div>
+                </div>
+
+                <div class="bus-container">
+                    <i class="fa-solid fa-dharmachakra steering-wheel"></i>
+                    <div style="height: 30px;"></div> 
+                    <div id="seat-map">
+                        <p class="text-center text-muted small">Loading layout...</p>
+                    </div>
+                </div>
+
+                <div class="w-100 mt-4 p-3 bg-white rounded-3 border d-flex align-items-center justify-content-between shadow-sm">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-light border rounded-circle d-flex align-items-center justify-content-center text-primary" style="width: 45px; height: 45px; font-size: 1.2rem;">
+                            <i class="fa-solid fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-0 fw-bold text-dark" id="driverName" style="font-size: 0.85rem;">Loading Driver...</h6>
+                            <small class="text-muted d-block" id="driverPhone" style="font-size: 0.7rem;"><i class="fa-solid fa-phone me-1"></i>...</small>
+                            <small class="text-muted d-block" id="driverEmail" style="font-size: 0.7rem;"><i class="fa-solid fa-envelope me-1"></i>...</small>
+                        </div>
+                    </div>
+                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1" id="driverRating"><i class="fa-solid fa-star me-1"></i>0.0</span>
+                </div>
+            </div>
+
+            <div class="payment-panel" style="position: relative;">
+                <h6 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-wallet text-success me-2"></i>Payment Details</h6>
+                
+                <div class="trip-info">
+                    <h6 class="fw-bold text-primary" id="displayRoute">Loading Route...</h6>
+                    <small class="text-muted" id="displayDetails" style="font-size: 0.75rem;">Loading Details...</small>
+                </div>
+
+                <div class="price-box">
+                    <span class="text-muted fw-bold" style="font-size: 0.7rem; text-transform: uppercase;">Total Payable Amount</span>
+                    <h2 id="totalPriceDisplay">₹0</h2>
+                    <span class="badge bg-secondary" style="font-size: 0.7rem;"><span id="seatCountDisplay">0</span> Seats × ₹<span id="perSeatDisplay">0</span></span>
+                </div>
+
+                <div>
+                    <label class="form-label fw-bold text-dark mb-1">Select Payment Method</label>
+                    <select class="form-select mb-1" id="payMethod" required onchange="togglePaymentBox()">
+                        <option value="" disabled selected>Choose Method...</option>
+                        <option value="UPI">Pay via UPI (Fast & Secure)</option>
+                        <option value="Card">Debit / Credit Card</option>
+                        <option value="Cash">Pay at Boarding (Cash)</option>
+                    </select>
+                </div>
+
+                <div id="upiPaymentBox" class="payment-box">
+                    <div id="paymentSimulationOverlay" class="request-overlay">
+                        <i id="simIcon" class="fa-solid fa-mobile-screen-button pulse-icon"></i>
+                        <h5 id="simTitle" class="fw-bold text-dark">Request Sent</h5>
+                        <p id="simText" class="text-muted small px-3">Please open your UPI App and approve the payment of <strong id="simAmount" class="text-primary fs-5">₹0</strong>.</p>
+                    </div>
+
+                    <label class="form-label text-muted fw-bold mb-2">1. Scan QR OR Enter ID</label>
+                    <div class="row g-2 mb-2">
+                        <div class="col-4">
+                            <div class="upi-option" id="opt-gpay" onclick="selectUPI('GPay', 'opt-gpay')">
+                                <input type="radio" name="upiApp" value="GPay" id="radio-gpay">
+                                <label for="radio-gpay" style="cursor:pointer; margin:0;"><i class="fa-brands fa-google text-danger"></i> GPay</label>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="upi-option" id="opt-phonepe" onclick="selectUPI('PhonePe', 'opt-phonepe')">
+                                <input type="radio" name="upiApp" value="PhonePe" id="radio-phonepe">
+                                <label for="radio-phonepe" style="cursor:pointer; margin:0; color:#5f259f;">PhonePe</label>
+                            </div>
+                        </div>
+                        <div class="col-4"> 
+                            <div class="upi-option" id="opt-paytm" onclick="selectUPI('Paytm', 'opt-paytm')">
+                                <input type="radio" name="upiApp" value="Paytm" id="radio-paytm">
+                                <label for="radio-paytm" style="cursor:pointer; margin:0; color:#00b9f1;">Paytm</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="qrDisplayArea" class="qr-display">
+                        <h6 class="fw-bold mb-1 text-dark" style="font-size: 0.8rem;">Scan to Pay <span id="dynamicFare" class="text-success">₹0</span></h6>
+                        <img id="dynamicQrImage" src="" alt="Live UPI QR Code">
+                        <p class="text-muted small mt-1 mb-0" style="font-size: 0.65rem;">Amount fills automatically</p>
+                    </div>
+
+                    <div class="mt-2 text-start">
+                        <label class="form-label text-muted fw-bold mb-1">2. Request Payment on App</label>
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text bg-white text-primary border-end-0"><i class="fa-solid fa-at"></i></span>
+                            <input type="text" class="form-control border-start-0" id="upiIdInput" placeholder="Enter your UPI ID">
+                            <button class="btn btn-primary fw-bold" type="button" onclick="sendRealPaymentRequest()" id="requestPayBtn">Request Pay</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="cardPaymentBox" class="payment-box">
+                    <h6 class="fw-bold mb-2 text-dark border-bottom pb-1" style="font-size:0.85rem;"><i class="fa-regular fa-credit-card me-2 text-primary"></i>Card Details</h6>
+                    <div class="mb-2">
+                        <label class="form-label text-muted mb-0">Card Number</label>
+                        <input type="text" class="form-control form-control-sm" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)">
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label text-muted mb-0">Expiry Date</label>
+                            <input type="text" class="form-control form-control-sm text-center" id="cardExpiry" placeholder="MM/YY" maxlength="5" oninput="formatExpiry(this)">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label text-muted mb-0">CVV</label>
+                            <input type="password" class="form-control form-control-sm text-center" id="cardCvv" placeholder="•••" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label text-muted mb-0">Name on Card</label>
+                        <input type="text" class="form-control form-control-sm" id="cardName" placeholder="John Doe">
+                    </div>
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit mt-3" onclick="submitFinalBooking()">Confirm & Book Ticket</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer class="custom-footer mt-auto">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="fs-4"><i class="fa-solid fa-bus-simple text-warning me-2"></i>Travelix</h5>
+                    <p class="small text-muted mb-3 pe-lg-2">Your premium bus booking partner. We provide seamless, comfortable, and affordable journeys. Ride with safety.</p>
+                    <div class="social-icons gap-2 d-flex">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6>Quick Links</h6>
+                    <div class="footer-links small">
+                        <a href="index.html"><i class="fa-solid fa-angle-right me-2"></i>Home Page</a>
+                        <a href="book_now.html"><i class="fa-solid fa-angle-right me-2"></i>Book a Journey</a>
+                        <a href="seat_selection.html"><i class="fa-solid fa-angle-right me-2"></i>Select Seats</a>
+                        <a href="refund.html" class="text-danger"><i class="fa-solid fa-angle-right me-2"></i>Cancel Ticket & Refund</a>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6>Contact Us</h6>
+                    <ul class="list-unstyled footer-contact">
+                        <li><i class="fa-solid fa-location-dot"></i> Travelix Head Office, Andheri East, Mumbai</li>
+                        <li><i class="fa-solid fa-phone"></i> +91 98765 43210</li>
+                        <li><i class="fa-solid fa-envelope"></i> support@travelix.com</li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h6><i class="fa-solid fa-headset text-warning me-2"></i>24/7 Helpline</h6>
+                    <p class="small text-muted mb-2">Facing issues? Request a callback.</p>
+                    <form id="helplineForm" class="helpline-form" onsubmit="submitHelpline(event)">
+                        <div class="input-group input-group-sm mb-2">
+                            <span class="input-group-text fw-bold">+91</span>
+                            <input type="tel" class="form-control" id="helplinePhone" placeholder="Mobile No." required maxlength="10" pattern="\d{10}" oninput="this.value = this.value.replace(/[^0-9]/g, '');">
+                        </div>
+                        <button class="btn btn-warning btn-sm w-100 fw-bold shadow-sm" type="submit" id="helplineBtn"><i class="fa-solid fa-phone-volume me-1"></i> Request Callback</button>
+                        <small id="helplineMsg" class="d-none text-success mt-2 d-block fw-bold"><i class="fa-solid fa-circle-check me-1"></i> Request sent! We'll call shortly.</small>
+                    </form>
+                </div>
+            </div>
+            
+            <hr style="border-color: rgba(255,255,255,0.1);">
+            
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start small text-muted mb-2 mb-md-0">
+                    &copy; 2026 Travelix Bus Booking System. All Rights Reserved.
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/UPI-Logo.png" alt="UPI" height="20" class="me-2" style="opacity: 0.8;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Visa_Inc._logo.svg" alt="Visa" height="15" class="me-2" style="opacity: 0.8;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" alt="Mastercard" height="20" style="opacity: 0.8;">
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const pendingBookingData = localStorage.getItem('pendingBooking');
+        if(!pendingBookingData) {
+            alert("No trip details found. Please fill out the form first.");
+            window.location.href = "book_now.html";
+        }
+        
+        const bookingInfo = JSON.parse(pendingBookingData);
+        
+        document.getElementById('displayRoute').innerText = bookingInfo.route;
+        // YAHAN PAR TIME ADD KIYA GAYA HAI
+        document.getElementById('displayDetails').innerHTML = `${bookingInfo.travelDate} to ${bookingInfo.checkoutDate} • <strong>${bookingInfo.totalDays} Days Trip</strong> <br> <span class="text-primary fw-bold">${bookingInfo.busType}</span> • <span class="text-danger fw-bold"><i class="fa-regular fa-clock"></i> ${bookingInfo.busTime}</span>`;
+        document.getElementById('perSeatDisplay').innerText = bookingInfo.farePerSeat;
+
+        const totalRows = 10;
+        let selectedSeats = [];
+        let occupiedSeats = [];
+        let totalFare = 0;
+        let isPaymentReceived = false; 
+
+        const MERCHANT_UPI_ID = "travelix@okicici"; 
+        const MERCHANT_NAME = "Travelix Booking"; 
+
+        const driversList = [
+            { name: "Ramesh Bhai", phone: "+91 98765 43210", email: "ramesh.b@travelix.com", rating: "4.8" },
+            { name: "Suresh Kumar", phone: "+91 91234 56789", email: "suresh.k@travelix.com", rating: "4.9" },
+            { name: "Vikram Singh", phone: "+91 99887 77665", email: "vikram.s@travelix.com", rating: "4.7" },
+            { name: "Amit Desai", phone: "+91 98765 00000", email: "amit.d@travelix.com", rating: "5.0" },
+            { name: "Rajesh Patel", phone: "+91 90001 22233", email: "rajesh.p@travelix.com", rating: "4.6" },
+            { name: "Mohammad Ali", phone: "+91 91112 33344", email: "m.ali@travelix.com", rating: "4.9" },
+            { name: "Karan Sharma", phone: "+91 92223 44455", email: "karan.s@travelix.com", rating: "4.8" },
+            { name: "Sunil Verma", phone: "+91 93334 55566", email: "sunil.v@travelix.com", rating: "4.5" },
+            { name: "Harish Tiwari", phone: "+91 94445 66677", email: "harish.t@travelix.com", rating: "4.7" },
+            { name: "Manoj Yadav", phone: "+91 95556 77788", email: "manoj.y@travelix.com", rating: "4.8" }
+        ];
+        
+        let uniqueBusString = bookingInfo.route + bookingInfo.busType;
+        let hash = 0;
+        for (let i = 0; i < uniqueBusString.length; i++) {
+            hash = uniqueBusString.charCodeAt(i) + ((hash << 5) - hash);
+        }
+        const driverIndex = Math.abs(hash) % driversList.length;
+        const assignedDriver = driversList[driverIndex];
+        
+        document.getElementById('driverName').innerText = assignedDriver.name;
+        document.getElementById('driverPhone').innerHTML = `<i class="fa-solid fa-phone text-muted me-1"></i> ${assignedDriver.phone}`;
+        document.getElementById('driverEmail').innerHTML = `<i class="fa-solid fa-envelope text-muted me-1"></i> ${assignedDriver.email}`;
+        document.getElementById('driverRating').innerHTML = `<i class="fa-solid fa-star me-1"></i> ${assignedDriver.rating}`;
+
+        document.addEventListener("DOMContentLoaded", async () => {
+            await fetchOccupiedSeats();
+            generateSeats();
+        });
+
+        // --- HELPLINE FORM LOGIC ---
+        function submitHelpline(e) {
+            e.preventDefault();
+            const phone = document.getElementById('helplinePhone').value;
+            const btn = document.getElementById('helplineBtn');
+            const msg = document.getElementById('helplineMsg');
+
+            if(phone.length === 10) {
+                btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+                btn.disabled = true;
+
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="fa-solid fa-phone-volume me-1"></i> Request Callback';
+                    btn.disabled = false;
+                    document.getElementById('helplinePhone').value = '';
+                    msg.classList.remove('d-none');
+                    
+                    setTimeout(() => msg.classList.add('d-none'), 4000);
+                }, 1500);
+            } else {
+                alert("Please enter a valid 10-digit mobile number.");
+            }
+        }
+
+        async function fetchOccupiedSeats() {
+            try {
+                const url = `http://localhost:4000/api/occupied-seats?date=${bookingInfo.travelDate}&route=${encodeURIComponent(bookingInfo.route)}&_t=${new Date().getTime()}`;
+                const response = await fetch(url, { cache: 'no-store' });
+                const result = await response.json();
+                if(result.success) occupiedSeats = result.occupiedSeats;
+            } catch(error) { console.error("Error fetching seats:", error); }
+        }
+
+        function generateSeats() {
+            const seatMap = document.getElementById('seat-map');
+            seatMap.innerHTML = '';
+            let seatNumber = 1;
+
+            for (let r = 0; r < totalRows; r++) {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'seat-row';
+
+                const leftPair = document.createElement('div'); leftPair.className = 'seat-pair';
+                leftPair.appendChild(createSeat(seatNumber++)); leftPair.appendChild(createSeat(seatNumber++));
+
+                const rightPair = document.createElement('div'); rightPair.className = 'seat-pair';
+                rightPair.appendChild(createSeat(seatNumber++)); rightPair.appendChild(createSeat(seatNumber++));
+
+                rowDiv.appendChild(leftPair); rowDiv.appendChild(rightPair); seatMap.appendChild(rowDiv);
+            }
+        }
+
+        function createSeat(number) {
+            const seatDiv = document.createElement('div');
+            seatDiv.classList.add('seat'); 
+            seatDiv.dataset.seatNumber = number; 
+            
+            if (occupiedSeats.includes(number)) {
+                seatDiv.classList.add('occupied');
+                seatDiv.innerText = "X";
+            } else {
+                seatDiv.classList.add('available');
+                seatDiv.innerText = number;
+                seatDiv.addEventListener('click', () => toggleSeat(seatDiv, number));
+            }
+            return seatDiv;
+        }
+
+        function toggleSeat(seatElement, number) {
+            if (seatElement.classList.contains('occupied')) {
+                alert("This seat is already booked by someone else!");
+                return;
+            }
+
+            if (seatElement.classList.contains('selected')) {
+                seatElement.classList.remove('selected');
+                selectedSeats = selectedSeats.filter(s => s !== number);
+            } else {
+                seatElement.classList.add('selected');
+                selectedSeats.push(number);
+            }
+            updateSummary();
+        }
+
+        function lockSubmitButton() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-lock me-2"></i> Complete Payment First';
+            btn.style.background = '#ccc';
+            btn.style.color = '#666';
+            btn.style.cursor = 'not-allowed';
+            btn.style.boxShadow = 'none';
+        }
+
+        function unlockSubmitButton() {
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = false;
+            btn.innerHTML = 'Confirm & Book Ticket <i class="fa-solid fa-arrow-right ms-2"></i>';
+            btn.style.background = 'linear-gradient(135deg, #fa9e1b 0%, #8d4fff 100%)';
+            btn.style.color = 'white';
+            btn.style.cursor = 'pointer';
+            btn.style.boxShadow = '0 8px 15px rgba(141, 79, 255, 0.3)';
+        }
+
+        function updateSummary() {
+            document.getElementById('seatCountDisplay').innerText = selectedSeats.length;
+            let oldFare = totalFare;
+            
+            // Total Fare = (Total No. of Seats) * (Fare of 1 Seat for X Days)
+            totalFare = selectedSeats.length * bookingInfo.farePerSeat;
+            
+            document.getElementById('totalPriceDisplay').innerText = `₹${totalFare}`;
+            document.getElementById('dynamicFare').innerText = `₹${totalFare}`;
+            document.getElementById('simAmount').innerText = `₹${totalFare}`;
+
+            if (selectedUpiApp && totalFare > 0) {
+                generateQRCode(totalFare);
+            }
+
+            const method = document.getElementById('payMethod').value;
+            if (method === 'UPI' && isPaymentReceived && oldFare !== totalFare) {
+                isPaymentReceived = false;
+                document.getElementById('requestPayBtn').innerHTML = 'Request Pay';
+                document.getElementById('requestPayBtn').classList.replace('btn-success', 'btn-primary');
+                document.getElementById('requestPayBtn').disabled = false;
+                document.getElementById('upiIdInput').readOnly = false;
+                lockSubmitButton();
+                alert("You modified your seats! The Total Fare has changed. Please request payment again for the new amount.");
+            }
+        }
+
+        function generateQRCode(amount) {
+            if(amount > 0) {
+                const upiString = `upi://pay?pa=${MERCHANT_UPI_ID}&pn=${encodeURIComponent(MERCHANT_NAME)}&am=${amount}&cu=INR`;
+                const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(upiString)}`;
+                document.getElementById('dynamicQrImage').src = qrUrl;
+            }
+        }
+
+        function togglePaymentBox() {
+            const method = document.getElementById('payMethod').value;
+            const upiBox = document.getElementById('upiPaymentBox');
+            const cardBox = document.getElementById('cardPaymentBox');
+            
+            upiBox.style.display = 'none'; cardBox.style.display = 'none';
+            isPaymentReceived = false;
+
+            document.getElementById('requestPayBtn').innerHTML = 'Request Pay';
+            document.getElementById('requestPayBtn').classList.replace('btn-success', 'btn-primary');
+            document.getElementById('requestPayBtn').disabled = false;
+            document.getElementById('upiIdInput').readOnly = false;
+
+            if (method === 'UPI') {
+                upiBox.style.display = 'block';
+                lockSubmitButton(); 
+            } else if (method === 'Card') {
+                cardBox.style.display = 'block';
+                unlockSubmitButton(); 
+            } else {
+                unlockSubmitButton(); 
+            }
+        }
+
+        let selectedUpiApp = '';
+        function selectUPI(appName, elementId) {
+            if (totalFare === 0) {
+                alert("Please select at least 1 seat from the layout first.");
+                document.getElementById('radio-' + appName.toLowerCase()).checked = false;
+                return;
+            }
+            
+            selectedUpiApp = appName;
+            document.querySelectorAll('.upi-option').forEach(el => el.classList.remove('active'));
+            document.getElementById(elementId).classList.add('active');
+            document.getElementById('radio-' + appName.toLowerCase()).checked = true;
+
+            document.getElementById('qrDisplayArea').style.display = 'block';
+            generateQRCode(totalFare); 
+        }
+
+        function sendRealPaymentRequest() {
+            const upiId = document.getElementById('upiIdInput').value;
+            const overlay = document.getElementById('paymentSimulationOverlay');
+            const simTitle = document.getElementById('simTitle');
+            const simText = document.getElementById('simText');
+            const simIcon = document.getElementById('simIcon');
+            const requestPayBtn = document.getElementById('requestPayBtn');
+
+            if (totalFare === 0) {
+                alert("Please select a seat to calculate fare."); return;
+            }
+
+            if(upiId.includes('@') && upiId.length > 5) {
+                
+                overlay.style.display = 'flex';
+                requestPayBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Pending...';
+                requestPayBtn.disabled = true;
+                document.getElementById('upiIdInput').readOnly = true;
+
+                setTimeout(() => {
+                    simIcon.className = 'fa-solid fa-circle-check text-success';
+                    simIcon.style.animation = 'none'; 
+                    simTitle.innerText = "Payment Successful!";
+                    simTitle.className = "fw-bold text-success";
+                    simText.innerText = "Payment Received. You can now confirm your booking.";
+                    
+                    isPaymentReceived = true; 
+                    
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        requestPayBtn.innerHTML = '<i class="fa-solid fa-check"></i> Payment Done';
+                        requestPayBtn.classList.replace('btn-primary', 'btn-success');
+                        
+                        unlockSubmitButton(); 
+                    }, 2000);
+
+                }, 5000);
+
+            } else {
+                alert("Please enter a valid UPI ID (e.g. raj@ybl)");
+            }
+        }
+
+        function formatCardNumber(input) {
+            let val = input.value.replace(/\D/g, '');
+            let formatted = val.match(/.{1,4}/g);
+            input.value = formatted ? formatted.join(' ') : val;
+        }
+        function formatExpiry(input) {
+            let val = input.value.replace(/\D/g, '');
+            if (val.length >= 3) input.value = val.substring(0, 2) + '/' + val.substring(2, 4);
+            else input.value = val;
+        }
+
+        async function submitFinalBooking() {
+            if (selectedSeats.length === 0) {
+                alert("Please select at least one seat."); return;
+            }
+            
+            const paymentMethod = document.getElementById('payMethod').value;
+            let finalPaymentMethod = 'Cash';
+            let enteredUpiId = 'N/A';
+
+            if (paymentMethod === 'UPI') {
+                if (!isPaymentReceived) {
+                    alert("Payment not received! Please click 'Request Pay' and complete the payment first."); 
+                    return;
+                }
+                finalPaymentMethod = `UPI - ${selectedUpiApp || 'Direct ID'}`;
+                enteredUpiId = document.getElementById('upiIdInput').value;
+            } 
+            else if (paymentMethod === 'Card') {
+                const cardNum = document.getElementById('cardNumber').value.replace(/\s/g, '');
+                if(cardNum.length < 15) { alert("Invalid Card Number."); return; }
+                const exp = document.getElementById('cardExpiry').value;
+                if(exp.length < 5) { alert("Invalid Expiry Date."); return; }
+                if(document.getElementById('cardName').value.trim() === '') { alert("Enter Name on Card."); return; }
+                finalPaymentMethod = `Card ending in ${cardNum.slice(-4)}`;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing Database...';
+            btn.disabled = true;
+
+            const finalPayload = {
+                ...bookingInfo,
+                seats: selectedSeats,
+                paymentMethod: finalPaymentMethod,
+                upiId: enteredUpiId,
+                totalFare: totalFare 
+            };
+
+            try {
+                const response = await fetch('http://localhost:4000/api/book-seats', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(finalPayload)
+                });
+                const result = await response.json();
+                
+                if(result.success) {
+                    alert('Booking Successful! Your PNR/Booking ID is: ' + result.bookingId);
+                    localStorage.removeItem('pendingBooking'); 
+                    window.location.href = 'index.html'; 
+                } else {
+                    alert('Booking failed: ' + result.message);
+                    unlockSubmitButton();
+                }
+            } catch(e) {
+                console.error('Error:', e);
+                alert('Network Error. Please ensure server.js is running on port 4000.');
+                unlockSubmitButton();
+            }
+        }
+    </script>
+</body>
+</html>

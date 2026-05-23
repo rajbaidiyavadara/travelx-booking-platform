@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travelix - Professional Admin Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #fa9e1b 0%, #8d4fff 100%);
+            --sidebar-bg: #1e0b2e;
+            --accent-color: #fa9e1b;
+            --text-dark: #2d1045;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f4f6f9;
+            overflow-x: hidden;
+        }
+
+        /* ================= LOGIN PAGE ================= */
+        #login-section {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: var(--primary-gradient); position: fixed; top: 0; left: 0; width: 100%; z-index: 9999;
+        }
+        .login-container {
+            display: flex; width: 950px; height: 580px; background: white;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.3); border-radius: 24px; overflow: hidden;
+        }
+        .login-banner {
+            width: 50%; background: linear-gradient(rgba(49, 18, 75, 0.8), rgba(141, 79, 255, 0.8)), url('https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?q=80&w=1000&auto=format&fit=crop');
+            background-size: cover; background-position: center; display: flex; flex-direction: column; justify-content: center; padding: 50px; color: white;
+        }
+        .login-form-wrapper {
+            width: 50%; padding: 60px; display: flex; flex-direction: column; justify-content: center; background: #fff;
+        }
+        .btn-gradient { background: var(--primary-gradient); color: white; border: none; font-weight: 700; letter-spacing: 1px; transition: 0.3s; }
+        .btn-gradient:hover { opacity: 0.9; transform: translateY(-3px); color: white; box-shadow: 0 10px 20px rgba(141, 79, 255, 0.3); }
+        .shake-animation { animation: shake 0.4s ease-in-out; border: 1px solid red !important; }
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25%, 75% {transform: translateX(-10px);} 50% {transform: translateX(10px);} }
+
+        /* ================= DASHBOARD LAYOUT ================= */
+        #dashboard-section { display: none; }
+        .sidebar {
+            width: 280px; height: 100vh; background: var(--sidebar-bg);
+            position: fixed; top: 0; left: 0; padding: 30px 20px; color: white; z-index: 100;
+            box-shadow: 5px 0 15px rgba(0,0,0,0.1);
+        }
+        .sidebar-logo { display: flex; align-items: center; gap: 12px; margin-bottom: 50px; padding-left: 10px; }
+        .sidebar-logo i { font-size: 28px; color: var(--accent-color); }
+        .sidebar-logo span { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+
+        .nav-item {
+            padding: 15px 20px; margin-bottom: 10px; border-radius: 12px; cursor: pointer;
+            transition: all 0.3s; color: rgba(255,255,255,0.6); font-weight: 500; display: flex; align-items: center; gap: 15px; font-size: 1.05rem;
+        }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: #fff; transform: translateX(5px); }
+        .nav-item.active { background: var(--primary-gradient); box-shadow: 0 5px 15px rgba(250, 158, 27, 0.3); }
+
+        .main-content { margin-left: 280px; padding: 40px; }
+
+        /* ================= COMPONENTS ================= */
+        .stat-card {
+            background: white; border-radius: 20px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.03); display: flex; justify-content: space-between; align-items: center;
+            transition: transform 0.3s; border: 1px solid rgba(0,0,0,0.02);
+        }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-icon {
+            width: 60px; height: 60px; border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; color: white; box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .table-card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.03); border: 1px solid rgba(0,0,0,0.02); }
+        
+        .table { margin-bottom: 0; }
+        .table thead th { background: #f8f9fa; color: #555; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; padding: 15px; border-bottom: 2px solid #eee; }
+        .table tbody td { padding: 15px; vertical-align: middle; border-bottom: 1px solid #f1f1f1; }
+        
+        .status-badge { padding: 6px 12px; border-radius: 30px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .st-pending { background: #fff3cd; color: #f57c00; }
+        .st-confirmed { background: #d4edda; color: #155724; }
+        .st-cancelled { background: #f8d7da; color: #721c24; }
+
+        .route-badge { background: #f0f2f5; border: 1px solid #ddd; padding: 5px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); display: inline-block; }
+        .seat-badge { background: rgba(141, 79, 255, 0.1); color: var(--primary); border: 1px solid rgba(141, 79, 255, 0.2); padding: 4px 8px; border-radius: 6px; font-weight: 700; font-size: 0.85rem; }
+
+        /* Actions Buttons */
+        .btn-action { width: 35px; height: 35px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; margin-left: 5px; transition: 0.2s; border: none;}
+        .btn-action.accept { background: #e8f5e9; color: #2e7d32; }
+        .btn-action.accept:hover { background: #2e7d32; color: white; }
+        .btn-action.reject { background: #ffebee; color: #c62828; }
+        .btn-action.reject:hover { background: #c62828; color: white; }
+        .btn-action.delete { background: #f4f6f9; color: #555; }
+        .btn-action.delete:hover { background: #dc3545; color: white; }
+
+        /* Modal */
+        .message-preview { max-width: 250px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: inline-block; }
+    </style>
+</head>
+<body>
+
+    <section id="login-section">
+        <div class="login-container">
+            <div class="login-banner">
+                <div class="sidebar-logo mb-3" style="padding:0;">
+                    <i class="fa-solid fa-earth-americas"></i>
+                    <span>TRAVELIX</span>
+                </div>
+                <h1 class="fw-bold mb-3">Admin Portal</h1>
+                <p class="opacity-75" style="font-size: 1.1rem;">Manage all your bus bookings, user queries, and revenue analytics in one place.</p>
+            </div>
+            <div class="login-form-wrapper">
+                <h3 class="fw-bold text-dark mb-4">Secure Login</h3>
+                <form id="adminLoginForm" autocomplete="off">
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control bg-light" id="adminEmail" placeholder="name@example.com" autocomplete="new-password">
+                        <label>Email Address</label>
+                    </div>
+                    <div class="form-floating mb-4">
+                        <input type="password" class="form-control bg-light" id="adminPass" placeholder="Password" autocomplete="new-password">
+                        <label>Password</label>
+                    </div>
+                    <button type="submit" class="btn btn-gradient w-100 py-3 rounded-3">
+                        <span id="btnText">ACCESS DASHBOARD</span>
+                        <div id="btnLoader" class="spinner-border spinner-border-sm text-white d-none"></div>
+                    </button>
+                    <div id="loginAlert" class="alert alert-danger mt-3 d-none text-center small fw-bold">Invalid Admin Credentials!</div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section id="dashboard-section">
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fa-solid fa-earth-americas"></i>
+                <span>TRAVELIX</span>
+            </div>
+            <div class="nav-item active" onclick="switchTab('dashboard', this)"><i class="fa-solid fa-chart-pie"></i> Dashboard Overview</div>
+            <div class="nav-item" onclick="switchTab('bus-bookings', this)"><i class="fa-solid fa-bus"></i> Manage Bus Bookings</div>
+            <div class="nav-item" onclick="switchTab('bookings', this)"><i class="fa-solid fa-ticket"></i> Other Bookings</div>
+            <div class="nav-item" onclick="switchTab('messages', this)"><i class="fa-regular fa-envelope"></i> Contact Messages</div>
+            <div class="nav-item" onclick="switchTab('profile', this)"><i class="fa-solid fa-user-shield"></i> Admin Profile</div>
+            <div class="mt-auto pt-5" style="position: absolute; bottom: 30px; width: calc(100% - 40px);">
+                <div class="nav-item text-danger" style="background: rgba(220,53,69,0.1);" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Secure Logout</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h3 class="fw-bold m-0" id="pageTitle" style="color: var(--text-dark);">Dashboard Overview</h3>
+                    <p class="text-muted mb-0 mt-1" id="currentDate"></p>
+                </div>
+                <div class="d-flex align-items-center gap-3 bg-white px-4 py-2 rounded-pill shadow-sm border">
+                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 35px; height:35px;">
+                        <i class="fa-solid fa-user-tie text-primary"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold small" id="adminNameDisplay" style="color: var(--text-dark);">Admin</div>
+                        <div style="font-size: 10px; color: #888;">Travelix Management</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-dashboard" class="content-tab">
+                <div class="row g-4 mb-5">
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-success border-5">
+                            <div><div class="text-muted small fw-bold mb-1">TOTAL REVENUE (INR)</div><h3 class="fw-bold m-0 text-success" id="totalRevenue">₹0</h3></div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #28a745, #20c997);"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-primary border-5">
+                            <div><div class="text-muted small fw-bold mb-1">TOTAL CONFIRMED TRIPS</div><h3 class="fw-bold m-0 text-dark" id="confirmedCount">0</h3></div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #8d4fff, #6f42c1);"><i class="fa-solid fa-check-double"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-warning border-5">
+                            <div><div class="text-muted small fw-bold mb-1">PENDING REQUESTS</div><h3 class="fw-bold m-0 text-dark" id="countPending">0</h3></div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #fa9e1b, #fd7e14);"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card border-start border-info border-5">
+                            <div><div class="text-muted small fw-bold mb-1">UNREAD MESSAGES</div><h3 class="fw-bold m-0 text-dark" id="countMessages">0</h3></div>
+                            <div class="stat-icon" style="background: linear-gradient(135deg, #0dcaf0, #0aa2c0);"><i class="fa-regular fa-envelope"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                        <div class="table-card h-100">
+                            <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-chart-line text-primary me-2"></i>Booking Analytics</h5>
+                            <canvas id="mainChart" style="max-height: 320px;"></canvas>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="table-card h-100">
+                            <h5 class="fw-bold mb-4 text-dark"><i class="fa-solid fa-bolt text-warning me-2"></i>Recent Activity</h5>
+                            <ul class="list-unstyled" id="activityLog"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-bus-bookings" class="content-tab d-none">
+                <div class="table-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="fw-bold text-dark mb-1">Bus Bookings Database</h4>
+                            <p class="text-muted small mb-0">Manage all passenger seat reservations and payments.</p>
+                        </div>
+                        <button class="btn btn-outline-primary fw-bold rounded-pill px-4" onclick="fetchData()"><i class="fa-solid fa-rotate-right me-2"></i> Refresh Data</button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Booking ID</th>
+                                    <th>Passenger Info</th>
+                                    <th>Journey Route</th>
+                                    <th>Bus & Seats</th>
+                                    <th>Payment Details</th>
+                                    <th>Total Fare</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="busBookingTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-bookings" class="content-tab d-none">
+                <div class="table-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h4 class="fw-bold text-dark">Other Tour Bookings</h4>
+                        <button class="btn btn-outline-primary rounded-pill px-4" onclick="fetchData()"><i class="fa-solid fa-rotate-right"></i></button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Destination</th>
+                                    <th>Guests</th>
+                                    <th>Check-in Date</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="bookingTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-messages" class="content-tab d-none">
+                <div class="table-card">
+                    <h4 class="fw-bold mb-4 text-dark">Contact Form Messages</h4>
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th>Received On</th>
+                                    <th>Sender Details</th>
+                                    <th>Subject</th>
+                                    <th>Message Preview</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="messageTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-profile" class="content-tab d-none">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="table-card text-center pb-5">
+                            <div class="mb-4 mx-auto d-flex align-items-center justify-content-center text-white" style="width: 130px; height: 130px; background: var(--primary-gradient); border-radius: 50%; font-size: 50px; box-shadow: 0 10px 20px rgba(141, 79, 255, 0.3);">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </div>
+                            <h4 class="fw-bold text-dark" id="profileName">Admin Name</h4>
+                            <p class="text-muted mb-3" id="profileEmail">admin@travelix.com</p>
+                            <span class="badge bg-success px-3 py-2 rounded-pill">Active Administrator</span>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="table-card">
+                            <h4 class="fw-bold mb-4 text-dark">Edit Profile Information</h4>
+                            <form id="profileForm">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted small">Full Name</label>
+                                        <input type="text" class="form-control bg-light" id="profileNameInput" placeholder="Enter full name">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted small">Email Address (Locked)</label>
+                                        <input type="email" class="form-control bg-light" id="profileEmailInput" disabled>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted small">Contact Number</label>
+                                        <input type="tel" class="form-control bg-light" id="profilePhoneInput" placeholder="Enter phone number">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label fw-bold text-muted small">Office Address</label>
+                                        <input type="text" class="form-control bg-light" id="profileAddressInput" placeholder="Enter address">
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-3 mt-5">
+                                    <button type="submit" class="btn btn-gradient px-5 py-2 rounded-pill"><i class="fa-solid fa-save me-2"></i> Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="modal fade" id="messageModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+                <div class="modal-header bg-light border-0 py-3">
+                    <h5 class="modal-title fw-bold text-dark"><i class="fa-regular fa-envelope text-primary me-2"></i> Read Message</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="mb-3 pb-3 border-bottom">
+                        <label class="fw-bold text-muted small text-uppercase">From</label> 
+                        <div id="modalSender" class="text-dark fw-bold fs-6"></div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="fw-bold text-muted small text-uppercase">Subject</label> 
+                        <div id="modalSubject" class="text-dark fw-bold"></div>
+                    </div>
+                    <label class="fw-bold text-muted small text-uppercase mb-2">Message</label> 
+                    <div class="p-3 rounded-3" style="background: #f8f9fa; border: 1px solid #eee; font-size: 0.95rem; line-height: 1.6;" id="modalBody"></div>
+                </div>
+                <div class="modal-footer border-0 bg-light py-3">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+                    <a id="modalReplyBtn" href="#" class="btn btn-primary rounded-pill px-4 fw-bold"><i class="fa-solid fa-reply me-2"></i> Reply via Email</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentAdminId = null;
+        let allMessages = []; 
+
+        // ==========================================
+        // 1. SECURE LOGIN
+        // ==========================================
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('btnLoader');
+
+            btnText.innerText = 'VERIFYING...';
+            loader.classList.remove('d-none');
+            
+            try {
+                const res = await fetch('http://localhost:4000/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: document.getElementById('adminEmail').value,
+                        password: document.getElementById('adminPass').value
+                    })
+                });
+                const data = await res.json();
+                
+                await new Promise(r => setTimeout(r, 600)); 
+
+                if (data.success) {
+                    currentAdminId = data.adminId;  
+                    document.getElementById('login-section').style.display = 'none';
+                    document.getElementById('dashboard-section').style.display = 'block';
+                    
+                    // Setup Profile Info
+                    document.getElementById('adminNameDisplay').innerText = data.name;
+                    document.getElementById('profileName').innerText = data.name;
+                    document.getElementById('profileEmail').innerText = data.email;
+                    document.getElementById('profileNameInput').value = data.name;
+                    document.getElementById('profileEmailInput').value = data.email;
+                    document.getElementById('profilePhoneInput').value = data.phone || '';
+                    document.getElementById('profileAddressInput').value = data.address || '';
+                    
+                    fetchData(); 
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (err) {
+                btnText.innerText = 'ACCESS DASHBOARD';
+                loader.classList.add('d-none');
+                document.getElementById('loginAlert').classList.remove('d-none');
+                document.getElementById('adminEmail').classList.add('shake-animation');
+                setTimeout(() => document.getElementById('adminEmail').classList.remove('shake-animation'), 500);
+            }
+        });
+
+        function logout() { location.reload(); }
+
+        // ==========================================
+        // 2. DASHBOARD & DATA FETCHING
+        // ==========================================
+        document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        function switchTab(tab, el) {
+            document.querySelectorAll('.content-tab').forEach(d => d.classList.add('d-none'));
+            document.getElementById('tab-'+tab).classList.remove('d-none');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if(el) el.classList.add('active');
+            
+            const titles = { 
+                dashboard: 'Dashboard Overview', 
+                bookings: 'Other Tour Bookings', 
+                'bus-bookings': 'Bus Bookings Database', 
+                messages: 'Contact Messages', 
+                profile: 'Admin Profile' 
+            };
+            document.getElementById('pageTitle').innerText = titles[tab] || 'Overview';
+        }
+
+        async function fetchData() {
+            try {
+                const res = await fetch('http://localhost:4000/admin/data');
+                const data = await res.json();
+                allMessages = data.messages;
+                renderDashboard(data);
+            } catch(e) { console.error("Database connection error:", e); }
+        }
+
+        function renderDashboard(data) {
+            // A. CALCULATE TRUE REVENUE (Bus Fares + Regular Bookings)
+            const confReg = (data.bookings || []).filter(b => b.status === 'Confirmed');
+            const confBus = (data.bus_bookings || []).filter(b => b.status === 'Confirmed');
+
+            let totalRev = 0;
+            // Add regular bookings (Assume approx ₹1000 per guest if not specified)
+            totalRev += confReg.reduce((sum, b) => sum + (parseInt(b.guests || 1) * 1000), 0);
+            // Add Exact Bus Bookings Fare
+            totalRev += confBus.reduce((sum, b) => sum + (parseInt(b.fare) || 0), 0);
+            
+            document.getElementById('totalRevenue').innerText = `₹${totalRev.toLocaleString()}`;
+            document.getElementById('confirmedCount').innerText = confReg.length + confBus.length;
+            
+            const pendReg = (data.bookings || []).filter(b => b.status === 'Pending').length;
+            const pendBus = (data.bus_bookings || []).filter(b => b.status === 'Pending').length;
+            document.getElementById('countPending').innerText = pendReg + pendBus;
+            
+            document.getElementById('countMessages').innerText = (data.messages || []).length;
+
+            // B. REAL-TIME CHART (Combines Bus and Regular Bookings dates)
+            const monthlyCounts = {};
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const today = new Date();
+            const labels = [];
+            const chartData = [];
+            
+            for(let i=5; i>=0; i--) {
+                const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+                const mName = monthNames[d.getMonth()];
+                labels.push(mName);
+                monthlyCounts[mName] = 0;
+            }
+
+            // Plot Regular Bookings
+            confReg.forEach(b => {
+                let d = new Date(b.checkin || b.date);
+                if(!isNaN(d)) {
+                    let m = monthNames[d.getMonth()];
+                    if(monthlyCounts.hasOwnProperty(m)) monthlyCounts[m]++;
+                }
+            });
+
+            // Plot Bus Bookings
+            confBus.forEach(b => {
+                let d = new Date(b.travel_date);
+                if(!isNaN(d)) {
+                    let m = monthNames[d.getMonth()];
+                    if(monthlyCounts.hasOwnProperty(m)) monthlyCounts[m]++;
+                }
+            });
+
+            labels.forEach(l => chartData.push(monthlyCounts[l]));
+            updateChart(labels, chartData);
+
+            // C. RENDER TABLES
+            if(data.bus_bookings) renderBusBookingsTable(data.bus_bookings);
+            if(data.bookings) renderBookingsTable(data.bookings);
+            if(data.messages) renderMessagesTable(data.messages);
+            
+            renderActivityLog(confBus, confReg);
+        }
+
+        let myChart = null;
+        function updateChart(labels, data) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            if(myChart) myChart.destroy();
+            
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Total Confirmed Bookings',
+                        data: data,
+                        borderColor: '#8d4fff',
+                        backgroundColor: 'rgba(141, 79, 255, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#fa9e1b',
+                        pointRadius: 6,
+                        pointHoverRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: {display: false} },
+                    scales: { 
+                        y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 }, grid: { color: '#f1f1f1' } },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 3. TABLE RENDERING 
+        // ==========================================
+
+        // --- BUS BOOKING TABLE (UPDATED WITH BUS TIME) ---
+        function renderBusBookingsTable(busBookings) {
+            const tbody = document.getElementById('busBookingTable');
+            tbody.innerHTML = '';
+            busBookings.forEach(b => {
+                let badge = b.status === 'Confirmed' ? 'st-confirmed' : (b.status === 'Cancelled' ? 'st-cancelled' : 'st-pending');
+                
+                // Show UPI ID clearly if paid via UPI
+                let paymentInfo = `<span class="badge bg-light border text-dark">${b.payment_method}</span>`;
+                if(b.upi_id && b.upi_id !== 'N/A' && b.upi_id.includes('@')) {
+                    paymentInfo += `<br><small class="text-success fw-bold mt-1 d-block"><i class="fa-solid fa-check-circle me-1"></i>${b.upi_id}</small>`;
+                } else if(b.payment_method.includes('Card')) {
+                    paymentInfo += `<br><small class="text-primary fw-bold mt-1 d-block"><i class="fa-brands fa-cc-visa me-1"></i>Verified</small>`;
+                }
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div class="fw-bold text-primary">${b.booking_id}</div>
+                            <small class="text-muted" style="font-size: 0.7rem;">ID: ${b.id}</small>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">${b.passenger_name}</div>
+                            <small class="text-muted"><i class="fa-solid fa-phone" style="font-size: 0.7rem;"></i> ${b.phone}</small>
+                        </td>
+                        <td>
+                            <div class="route-badge"><i class="fa-solid fa-route text-warning me-2"></i>${b.route}</div>
+                        </td>
+                        <td>
+                            <div class="mb-1"><span class="seat-badge"><i class="fa-solid fa-chair me-1"></i> Seats: ${b.seat_number}</span></div>
+                            <small class="text-muted fw-bold" style="font-size:0.75rem;">${b.bus_type}</small><br>
+                            <small class="text-danger fw-bold" style="font-size: 0.7rem;"><i class="fa-regular fa-clock me-1"></i>${b.bus_time || 'N/A'}</small>
+                        </td>
+                        <td>${paymentInfo}</td>
+                        <td>
+                            <div class="fw-bold text-success fs-6">₹${b.fare}</div>
+                        </td>
+                        <td><span class="status-badge ${badge}">${b.status}</span></td>
+                        <td class="text-end">
+                            ${b.status === 'Pending' ? `
+                            <button class="btn-action accept" onclick="updateBusStatus('${b.booking_id}', 'Confirmed')" title="Confirm Booking"><i class="fa-solid fa-check"></i></button>
+                            <button class="btn-action reject" onclick="updateBusStatus('${b.booking_id}', 'Cancelled')" title="Cancel Booking"><i class="fa-solid fa-xmark"></i></button>
+                            ` : ''}
+                            <button class="btn-action delete" onclick="deleteBusBooking('${b.booking_id}')" title="Delete Record"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- REGULAR TOUR BOOKINGS ---
+        function renderBookingsTable(bookings) {
+            const tbody = document.getElementById('bookingTable');
+            tbody.innerHTML = '';
+            bookings.forEach(b => {
+                let badge = b.status === 'Confirmed' ? 'st-confirmed' : (b.status === 'Cancelled' ? 'st-cancelled' : 'st-pending');
+                tbody.innerHTML += `
+                    <tr>
+                        <td><small class="text-muted fw-bold">#TRV-${b.id}</small></td>
+                        <td><div class="fw-bold text-dark">${b.destination}</div></td>
+                        <td><span class="badge bg-light text-dark border"><i class="fa-solid fa-user-group me-1"></i> ${b.guests} Guests</span></td>
+                        <td><small class="fw-bold text-secondary">${b.checkin}</small></td>
+                        <td><span class="status-badge ${badge}">${b.status}</span></td>
+                        <td class="text-end">
+                            ${b.status === 'Pending' ? `
+                            <button class="btn-action accept" onclick="updateStatus(${b.id}, 'Confirmed')" title="Confirm"><i class="fa-solid fa-check"></i></button>
+                            <button class="btn-action reject" onclick="updateStatus(${b.id}, 'Cancelled')" title="Cancel"><i class="fa-solid fa-xmark"></i></button>
+                            ` : ''}
+                            <button class="btn-action delete" onclick="deleteItem('bookings', ${b.id})" title="Delete"><i class="fa-regular fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- CONTACT MESSAGES ---
+        function renderMessagesTable(messages) {
+            const tbody = document.getElementById('messageTable');
+            tbody.innerHTML = '';
+            messages.forEach(m => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><small class="fw-bold text-muted">${m.date || 'Recent'}</small></td>
+                        <td><div class="fw-bold text-dark">${m.name}</div><small class="text-primary">${m.email}</small></td>
+                        <td class="fw-bold text-dark">${m.subject}</td>
+                        <td><span class="message-preview text-muted small">${m.message}</span></td>
+                        <td class="text-end">
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3" onclick="viewMessage(${m.id})">Read</button>
+                            <button class="btn-action delete ms-2" onclick="deleteItem('messages', ${m.id})"><i class="fa-solid fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function viewMessage(id) {
+            const msg = allMessages.find(m => m.id === id);
+            if(msg) {
+                document.getElementById('modalSender').innerHTML = `${msg.name} <br> <span class="text-primary fw-normal">${msg.email}</span>`;
+                document.getElementById('modalSubject').innerText = msg.subject;
+                document.getElementById('modalBody').innerText = msg.message;
+                document.getElementById('modalReplyBtn').href = `mailto:${msg.email}?subject=Reply regarding: ${msg.subject}`;
+                new bootstrap.Modal(document.getElementById('messageModal')).show();
+            }
+        }
+
+        // --- ACTIVITY LOG (MIXED) ---
+        function renderActivityLog(bus, reg) {
+            const list = document.getElementById('activityLog');
+            list.innerHTML = '';
+            
+            let allActivity = [];
+            bus.forEach(b => allActivity.push({ icon: 'fa-bus', color: 'text-success', title: `Bus: ${b.route}`, sub: `${b.passenger_name} • Seats: ${b.seat_number}` }));
+            reg.forEach(b => allActivity.push({ icon: 'fa-plane', color: 'text-warning', title: `Tour: ${b.destination}`, sub: `Check-in: ${b.checkin}` }));
+            
+            allActivity.slice(0, 6).forEach(act => {
+                list.innerHTML += `
+                    <li class="d-flex gap-3 mb-3 border-bottom pb-3">
+                        <div class="bg-light p-3 rounded-circle d-flex align-items-center justify-content-center border" style="width:45px; height:45px;">
+                            <i class="fa-solid ${act.icon} ${act.color} fs-5"></i>
+                        </div>
+                        <div class="d-flex flex-column justify-content-center">
+                            <div class="fw-bold text-dark" style="font-size:0.9rem;">${act.title}</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">${act.sub}</div>
+                        </div>
+                    </li>
+                `;
+            });
+            if(allActivity.length === 0) list.innerHTML = "<p class='text-muted small'>No recent activity.</p>";
+        }
+
+        // ==========================================
+        // 4. API ACTIONS (UPDATE & DELETE)
+        // ==========================================
+        
+        // Regular Bookings
+        async function updateStatus(id, status) {
+            try {
+                const res = await fetch('http://localhost:4000/admin/status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id, status}) });
+                if ((await res.json()).success) fetchData();
+            } catch (err) { console.error(err); }
+        }
+
+        async function deleteItem(type, id) {
+            if(confirm('Are you sure you want to permanently delete this?')) {
+                try {
+                    const res = await fetch('http://localhost:4000/admin/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({type, id}) });
+                    if ((await res.json()).success) fetchData();
+                } catch (err) { console.error(err); }
+            }
+        }
+
+        // Bus Bookings
+        async function updateBusStatus(bookingId, status) {
+            try {
+                const res = await fetch('http://localhost:4000/bus-book/status', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({booking_id: bookingId, status}) });
+                const data = await res.json();
+                if (data.success) fetchData(); else alert('Error: ' + data.message);
+            } catch (err) { console.error(err); alert('Failed to update status'); }
+        }
+
+        async function deleteBusBooking(bookingId) {
+            if(confirm('Are you sure you want to delete this bus booking permanently?')) {
+                try {
+                    const res = await fetch('http://localhost:4000/bus-book/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({booking_id: bookingId}) });
+                    const data = await res.json();
+                    if (data.success) fetchData(); else alert('Error: ' + data.message);
+                } catch (err) { console.error(err); alert('Failed to delete booking'); }
+            }
+        }
+
+        // Profile Update
+        document.getElementById('profileForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            try {
+                const res = await fetch('http://localhost:4000/admin/profile/update', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        adminId: currentAdminId,
+                        name: document.getElementById('profileNameInput').value,
+                        phone: document.getElementById('profilePhoneInput').value,
+                        address: document.getElementById('profileAddressInput').value
+                    })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    alert('Profile updated successfully!');
+                    document.getElementById('profileName').innerText = document.getElementById('profileNameInput').value;
+                    document.getElementById('adminNameDisplay').innerText = document.getElementById('profileNameInput').value;
+                }
+            } catch (err) { console.error(err); }
+        });
+    </script>
+</body>
+</html>

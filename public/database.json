@@ -1,0 +1,54 @@
+{
+  "bookings": [
+    {
+      "id": 1771843274582,
+      "destination": "jamnagar",
+      "checkin": "2026-02-23",
+      "checkout": "2026-02-26",
+      "guests": "2",
+      "status": "Pending",
+      "date": "23/2/2026"
+    },
+    {
+      "id": 1770266119734,
+      "destination": "Bali",
+      "checkin": "2026-02-02",
+      "checkout": "2026-02-05",
+      "guests": "6",
+      "status": "Confirmed",
+      "date": "2/5/2026"
+    }
+  ],
+  "messages": [
+    {
+      "id": 1771843296589,
+      "name": "Mahi",
+      "email": "mahizala@gmail.com",
+      "subject": "asdfghjkl",
+      "message": "asdfghjklqwertyuio",
+      "date": "23/2/2026"
+    },
+    {
+      "id": 1770266164175,
+      "name": "Raj",
+      "email": "a@bb.c",
+      "subject": "go to London",
+      "message": "sdggwgew",
+      "date": "2/5/2026"
+    }
+  ],
+  "users": [
+    {
+      "id": 1770637984534,
+      "name": "bhavya",
+      "email": "aa@bb.c",
+      "password": "12345678"
+    },
+    {
+      "id": 1771843162693,
+      "name": "bhavya",
+      "email": "bhavya123@gmail.com",
+      "password": "bhavya123"
+    }
+  ]
+}

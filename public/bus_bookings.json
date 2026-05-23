@@ -1,0 +1,19 @@
+[
+  {
+    "id": 1772710182765,
+    "passenger_name": "Test User",
+    "email": "test@example.com",
+    "phone": "1234567890",
+    "from_location": "Mumbai",
+    "to_location": "Pune",
+    "aadhar_last4": "1234",
+    "travel_date": "2026-03-15",
+    "seat_count": 1,
+    "bus_type": "AC Seater",
+    "payment_method": "UPI",
+    "total_fare": 1500,
+    "booking_id": "QB-50542",
+    "status": "Confirmed",
+    "booking_date": "2026-03-05T11:29:42.765Z"
+  }
+]
